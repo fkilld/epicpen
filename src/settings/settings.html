@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>InkOver settings</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<style>
+  body { font: 13px "Segoe UI", sans-serif; margin: 16px; background: #fafafa; color: #222; }
+  h2 { font-size: 14px; margin: 18px 0 8px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 3px 0; border-bottom: 1px solid #e5e5e5; }
+  td:last-child { text-align: right; width: 210px; }
+  .key { min-width: 150px; }
+  .key.bad { border-color: #c00; color: #c00; }
+  #folder { word-break: break-all; color: #555; }
+</style>
+</head>
+<body>
+<h2>Drawing</h2>
+<label>Pen pressure (stylus) <input type="checkbox" id="pressure"></label>
+<label>Fading ink disappears after
+  <select id="fadeDelay"><option value="short">Short (2 s)</option><option value="medium">Medium (5 s)</option><option value="long">Long (10 s)</option></select>
+</label>
+<label>Whiteboard / blackboard covers <select id="boardTarget"></select></label>
+<label>Cursor highlight colour <input type="color" id="haloColour"></label>
+<label>Cursor highlight size <input type="range" id="haloSize" min="30" max="160"></label>
+<h2>Screenshots</h2>
+<label>Send screenshots to
+  <select id="screenshotTo"><option value="both">Clipboard and folder</option><option value="clipboard">Clipboard only</option><option value="file">Folder only</option></select>
+</label>
+<div id="folder"></div>
+<p><button id="choose">Choose folder</button> <button id="open">Open folder</button></p>
+<h2>Start-up</h2>
+<label>Start InkOver when I sign in to Windows <input type="checkbox" id="startWithWindows"></label>
+<h2>Hotkeys</h2>
+<p>Click a box and press the new combination. Backspace removes it. Esc cancels. A red box means Windows or another app already uses it.</p>
+<table id="hotkeys"></table>
+<p><button id="reset">Reset hotkeys</button></p>
+<script src="settings.js"></script>
+</body>
+</html>

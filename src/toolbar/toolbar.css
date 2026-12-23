@@ -1,0 +1,22 @@
+html, body { margin: 0; overflow: hidden; background: transparent; user-select: none; font: 12px "Segoe UI", sans-serif; color: #eee; }
+#wrap { display: flex; align-items: flex-start; gap: 6px; padding: 4px; width: max-content; }
+#bar, #flyout { background: #25282c; border: 1px solid #454a50; border-radius: 10px; padding: 6px; }
+#bar { width: 70px; }
+#flyout { display: none; width: 208px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+#grip { height: 10px; margin: 0 8px 6px; cursor: grab; background: repeating-linear-gradient(#777 0 2px, transparent 2px 4px); }
+hr { border: 0; border-top: 1px solid #454a50; margin: 6px 0; }
+button { display: flex; align-items: center; justify-content: center; width: 34px; height: 32px; padding: 0; background: transparent; color: #eee; border: 0; border-radius: 6px; cursor: pointer; }
+button:hover { background: #3a3f45; }
+button.on { background: #0a6cff; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dot { display: block; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+#quick .dot { width: 18px; height: 18px; border: 1px solid #aaa; }
+#quick button { height: 24px; }
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.swatches button { width: 30px; height: 30px; }
+.swatches .dot { border: 1px solid #888; }
+.title { margin: 2px 0 8px; }
+#picker { width: 208px; height: 110px; margin-top: 8px; display: block; cursor: crosshair; border-radius: 4px; }
+input[type=range] { width: 100%; }
+.menu button { width: 100%; justify-content: flex-start; padding: 0 8px; }

@@ -1,0 +1,44 @@
+name: Build and test on Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Build installer and portable exe
+        run: npx electron-builder --win --${{ matrix.arch }} --publish never
+      - name: Test the built app
+        run: npm run test:e2e
+        env:
+          INKOVER_EXE: dist/${{ matrix.arch == 'arm64' && 'win-arm64-unpacked' || 'win-unpacked' }}/InkOver.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-output-${{ matrix.arch }}
+          path: test-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InkOver-Windows-${{ matrix.arch }}
+          path: dist/InkOver-*.exe

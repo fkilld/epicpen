@@ -1,0 +1,47 @@
+{
+  "name": "inkover",
+  "productName": "InkOver",
+  "version": "1.0.0",
+  "description": "Draw over your Windows screen. A personal screen annotation tool.",
+  "main": "src/main/main.js",
+  "author": "fkilld",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node test/e2e/e2e.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "personal.inkover",
+    "productName": "InkOver",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "InkOver-Setup-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "InkOver-Portable-${arch}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}
