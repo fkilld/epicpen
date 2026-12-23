@@ -29,6 +29,10 @@ jobs:
       - run: npm test
       - name: Build installer and portable exe
         run: npx electron-builder --win --${{ matrix.arch }} --publish never
+      - name: Close the first-run screen that covers the Arm test machine
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
       - name: Test the built app
         run: npm run test:e2e
         env:
