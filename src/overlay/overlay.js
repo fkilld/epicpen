@@ -1,7 +1,6 @@
 (function () {
   const { Doc, constrain } = window.Model;
-  const { FADE_DELAYS } = window.Defaults;
-  const FADE_TAIL = 1000;
+  const FADE_TAIL = 700;
 
   const inkCanvas = document.getElementById('ink');
   const liveCanvas = document.getElementById('live');
@@ -158,7 +157,7 @@
   }
 
   function fadeStamp() {
-    return state.fading ? { end: Date.now() + FADE_DELAYS[state.fadeDelay] + FADE_TAIL } : null;
+    return state.fading ? { end: Date.now() + state.fadeSeconds * 1000 } : null;
   }
 
   function commit(item) {

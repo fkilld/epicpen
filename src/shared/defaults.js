@@ -31,7 +31,7 @@
     ['screenshot', 'Screenshot', 'Ctrl+Alt+S'],
     ['whiteboard', 'Whiteboard', 'Ctrl+Alt+W'],
     ['blackboard', 'Blackboard', 'Ctrl+Alt+B'],
-    ['fading', 'Fading ink', 'Ctrl+Alt+F'],
+    ['fading', 'Laser ink (disappearing) on / off', 'Ctrl+Alt+F'],
     ['halo', 'Highlighted cursor', 'Ctrl+Alt+K'],
     ['ghost', 'Ghost mode (hide toolbar)', 'Ctrl+Alt+G'],
     ['bigger', 'Bigger size', 'Ctrl+Alt+Up'],
@@ -46,7 +46,8 @@
     ['quit', 'Quit', 'Ctrl+Alt+Q']
   ];
 
-  const FADE_DELAYS = { short: 2000, medium: 5000, long: 10000 };
+  const FADE_CHOICES = [3, 5, 10];
+  const FADE_RANGE = [1, 60];
 
   function settings() {
     return {
@@ -55,7 +56,7 @@
       sizes: { pen: 4, highlighter: 24, eraser: 30, text: 32, line: 4, arrow: 6, rect: 4, ellipse: 4 },
       pressure: true,
       fading: false,
-      fadeDelay: 'medium',
+      fadeSeconds: 5,
       halo: false,
       haloColour: '#fff100',
       haloSize: 70,
@@ -78,5 +79,5 @@
     return out;
   }
 
-  return { PALETTE, TOOLS, SIZE_RANGE, HOTKEYS, FADE_DELAYS, settings, merge };
+  return { PALETTE, TOOLS, SIZE_RANGE, HOTKEYS, FADE_CHOICES, FADE_RANGE, settings, merge };
 });

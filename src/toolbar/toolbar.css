@@ -19,4 +19,5 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .title { margin: 2px 0 8px; }
 #picker { width: 208px; height: 110px; margin-top: 8px; display: block; cursor: crosshair; border-radius: 4px; }
 input[type=range] { width: 100%; }
+#btn-laser { flex-direction: column; width: 100%; height: 44px; margin-top: 4px; border: 1px solid #ff563c; font: 11px "Segoe UI", sans-serif; }
 .menu button { width: 100%; justify-content: flex-start; padding: 0 8px; }

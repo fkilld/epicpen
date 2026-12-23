@@ -1,6 +1,6 @@
 const { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } = require('electron');
 const path = require('path');
-const { TOOLS, SIZE_RANGE, HOTKEYS, PALETTE, settings: defaultSettings } = require('../shared/defaults');
+const { TOOLS, SIZE_RANGE, FADE_RANGE, HOTKEYS, PALETTE, settings: defaultSettings } = require('../shared/defaults');
 const { Store } = require('./settings');
 const { capture, deliver } = require('./screenshot');
 
@@ -43,7 +43,7 @@ function viewState() {
     sizes: d.sizes,
     pressure: d.pressure,
     fading: d.fading,
-    fadeDelay: d.fadeDelay,
+    fadeSeconds: d.fadeSeconds,
     halo: d.halo,
     haloColour: d.haloColour,
     haloSize: d.haloSize,
@@ -261,6 +261,19 @@ function stepSize(direction) {
   setSize(tool, current + direction * Math.max(1, Math.round(current * 0.2)));
 }
 
+function setLaser(seconds) {
+  if (!Number.isFinite(seconds)) return;
+  if (seconds <= 0) {
+    store.set({ fading: false });
+    return broadcast();
+  }
+  const fadeSeconds = Math.round(Math.min(FADE_RANGE[1], Math.max(FADE_RANGE[0], seconds)));
+  store.set({ fading: true, fadeSeconds });
+  if (session.tool === 'cursor' || session.tool === 'eraser') {
+    setTool(session.lastTool === 'eraser' ? 'pen' : session.lastTool);
+  } else broadcast();
+}
+
 function pushOp(displayId, group) {
   const last = history.done[history.done.length - 1];
   if (group && last && last.group === group) last.ids.push(displayId);
@@ -339,10 +352,8 @@ function run(action, arg) {
   else if (action === 'redo') stepHistory(history.undone, history.done, 'redo');
   else if (action === 'whiteboard') toggleBoard('white');
   else if (action === 'blackboard') toggleBoard('black');
-  else if (action === 'fading') {
-    store.set({ fading: !store.data.fading });
-    broadcast();
-  } else if (action === 'halo') {
+  else if (action === 'fading') setLaser(store.data.fading ? 0 : store.data.fadeSeconds);
+  else if (action === 'laser') setLaser(Number(arg)); else if (action === 'halo') {
     store.set({ halo: !store.data.halo });
     if (!store.data.halo) for (const win of overlays.values()) send(win, 'cursor', null);
     broadcast();
@@ -420,9 +431,11 @@ async function onSetting(channel, data) {
     else registerHotkeys();
     return;
   } else if (channel === 'set-option') {
-    const allowed = ['pressure', 'fadeDelay', 'haloColour', 'haloSize', 'boardTarget', 'screenshotTo', 'startWithWindows'];
+    const allowed = ['pressure', 'fadeSeconds', 'haloColour', 'haloSize', 'boardTarget', 'screenshotTo', 'startWithWindows'];
     if (!allowed.includes(data.name)) return;
-    store.set({ [data.name]: data.value });
+    let { value } = data;
+    if (data.name === 'fadeSeconds') value = Math.round(Math.min(FADE_RANGE[1], Math.max(FADE_RANGE[0], Number(value) || 5)));
+    store.set({ [data.name]: value });
     if (data.name === 'startWithWindows' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!data.value });
   } else if (channel === 'choose-folder') {
     const result = await dialog.showOpenDialog(settingsWindow, { properties: ['openDirectory', 'createDirectory'] });

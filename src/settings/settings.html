@@ -19,9 +19,7 @@
 <body>
 <h2>Drawing</h2>
 <label>Pen pressure (stylus) <input type="checkbox" id="pressure"></label>
-<label>Fading ink disappears after
-  <select id="fadeDelay"><option value="short">Short (2 s)</option><option value="medium">Medium (5 s)</option><option value="long">Long (10 s)</option></select>
-</label>
+<label>Laser ink disappears after (seconds) <input type="number" id="fadeSeconds" min="1" max="60"></label>
 <label>Whiteboard / blackboard covers <select id="boardTarget"></select></label>
 <label>Cursor highlight colour <input type="color" id="haloColour"></label>
 <label>Cursor highlight size <input type="range" id="haloSize" min="30" max="160"></label>

@@ -11,7 +11,7 @@
     rect: icon('<rect x="4" y="6" width="16" height="12" rx="1"/>'),
     ellipse: icon('<ellipse cx="12" cy="12" rx="9" ry="7"/>'),
     size: icon('<circle cx="6" cy="12" r="2"/><circle cx="16" cy="12" r="5"/>'),
-    fading: icon('<path d="M4 12h5"/><path d="M12 12h3" opacity=".65"/><path d="M19 12h1" opacity=".35"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>'),
+    laser: icon('<path d="M4 12h5"/><path d="M12 12h3" opacity=".65"/><path d="M19 12h1" opacity=".35"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>'),
     halo: icon('<circle cx="11" cy="11" r="8" stroke-dasharray="2 3"/><path d="M9 9l10 5-4 1-2 4z"/>'),
     whiteboard: icon('<rect x="3" y="4" width="18" height="13" rx="1" fill="#fff"/><path d="M8 21l2-4M16 21l-2-4"/>'),
     blackboard: icon('<rect x="3" y="4" width="18" height="13" rx="1" fill="#000"/><path d="M8 21l2-4M16 21l-2-4"/>'),
@@ -23,12 +23,13 @@
   };
   const NAMES = {
     cursor: 'Cursor (click through)', pen: 'Pen', highlighter: 'Highlighter', eraser: 'Eraser', text: 'Text', line: 'Line',
-    arrow: 'Arrow', rect: 'Rectangle', ellipse: 'Ellipse', size: 'Size', fading: 'Fading ink', halo: 'Highlighted cursor',
+    arrow: 'Arrow', rect: 'Rectangle', ellipse: 'Ellipse', size: 'Size', laser: 'Laser ink (disappears by itself)', halo: 'Highlighted cursor',
     whiteboard: 'Whiteboard', blackboard: 'Blackboard', undo: 'Undo', redo: 'Redo', clear: 'Clear screen',
     screenshot: 'Screenshot', menu: 'Menu'
   };
   const tools = ['cursor', 'pen', 'highlighter', 'eraser', 'text', 'line', 'arrow', 'rect', 'ellipse', 'size'];
-  const actions = ['fading', 'halo', 'whiteboard', 'blackboard', 'undo', 'redo', 'screenshot', 'clear', 'menu'];
+  const actions = ['halo', 'whiteboard', 'blackboard', 'undo', 'redo', 'screenshot', 'clear', 'menu'];
+  const LASER_CHOICES = [3, 5, 10];
   const RANGES = { pen: [1, 40], highlighter: [8, 80], eraser: [8, 120], text: [12, 120], line: [1, 40], arrow: [2, 40], rect: [1, 40], ellipse: [1, 40] };
 
   const flyout = document.getElementById('flyout');
@@ -83,6 +84,17 @@
     }));
   }
 
+  const laserLabel = make('span', { textContent: 'Laser: Off' });
+  const laserButton = make('button', { id: 'btn-laser', innerHTML: ICONS.laser, title: NAMES.laser }, laserLabel);
+  laserButton.addEventListener('click', () => toggle('laser'));
+  document.getElementById('laser').append(laserButton);
+
+  function chooseLaser(seconds) {
+    open = null;
+    renderFlyout();
+    run('laser', seconds);
+  }
+
   const colourButton = make('button', { id: 'btn-colour', title: 'Colours' }, make('span', { className: 'dot' }));
   colourButton.addEventListener('click', () => toggle('colour'));
   document.getElementById('colours').append(colourButton);
@@ -127,6 +139,23 @@
         run('size', { tool, value: Number(range.value) });
       });
       flyout.append(label, range);
+    } else if (open === 'laser') {
+      const current = state.fading ? state.fadeSeconds : 0;
+      const list = make('div', { className: 'menu' });
+      for (const seconds of [0, ...LASER_CHOICES]) {
+        const el = make('button', {
+          id: `laser-${seconds}`,
+          className: seconds === current ? 'on' : '',
+          textContent: seconds ? `Disappear after ${seconds} seconds` : 'Off (ink stays)'
+        });
+        el.addEventListener('click', () => chooseLaser(seconds));
+        list.append(el);
+      }
+      const label = make('div', { className: 'title', textContent: `Other time: ${state.fadeSeconds} seconds` });
+      const range = make('input', { id: 'laser-custom', type: 'range', min: 1, max: 60, value: state.fadeSeconds });
+      range.addEventListener('input', () => { label.textContent = `Other time: ${range.value} seconds`; });
+      range.addEventListener('change', () => chooseLaser(Number(range.value)));
+      flyout.append(make('div', { className: 'title', textContent: 'Laser ink' }), list, label, range);
     } else if (open === 'menu') {
       const menu = make('div', { className: 'menu' });
       const items = [['settings', 'Settings'], ['ghost', 'Ghost mode (hide toolbar)'], ['quit', 'Quit InkOver']];
@@ -145,7 +174,10 @@
 
   function paint() {
     for (const id of tools) buttons[id].classList.toggle('on', state.tool === id);
-    buttons.fading.classList.toggle('on', state.fading);
+    laserButton.classList.toggle('on', state.fading);
+    laserLabel.textContent = state.fading ? `Laser: ${state.fadeSeconds}s` : 'Laser: Off';
+    const laserKey = state.hotkeys.fading;
+    laserButton.title = laserKey ? `${NAMES.laser}. On/off: ${laserKey}` : NAMES.laser;
     buttons.halo.classList.toggle('on', state.halo);
     buttons.whiteboard.classList.toggle('on', state.board === 'white');
     buttons.blackboard.classList.toggle('on', state.board === 'black');

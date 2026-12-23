@@ -1,13 +1,13 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const checks = ['pressure', 'startWithWindows'];
-  const values = ['fadeDelay', 'boardTarget', 'haloColour', 'haloSize', 'screenshotTo'];
+  const values = ['fadeSeconds', 'boardTarget', 'haloColour', 'haloSize', 'screenshotTo'];
   let capturing = null;
 
   const set = (name, value) => window.ink.ask('set-option', { name, value });
   for (const name of checks) $(name).addEventListener('change', (e) => set(name, e.target.checked));
   for (const name of values) {
-    $(name).addEventListener('change', (e) => set(name, name === 'haloSize' ? Number(e.target.value) : e.target.value));
+    $(name).addEventListener('change', (e) => set(name, name === 'haloSize' || name === 'fadeSeconds' ? Number(e.target.value) : e.target.value));
   }
   $('choose').addEventListener('click', () => window.ink.ask('choose-folder'));
   $('open').addEventListener('click', () => window.ink.ask('open-folder'));

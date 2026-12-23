@@ -27,7 +27,7 @@ npm start
 - 24 colours, any-shade picker, 6 quick colours (right-click one to replace it)
 - A separate size for each tool
 - Whiteboard and blackboard, on all screens or one
-- Fading ink (2, 5 or 10 seconds)
+- Laser ink: what you draw disappears by itself after 3, 5 or 10 seconds, or any time from 1 to 60 (the **Laser** button on the toolbar)
 - Highlighted cursor
 - Screenshot of an area or a whole screen, to the clipboard and/or a folder
 - Cursor mode: clicks go to your apps while the ink stays
@@ -37,7 +37,7 @@ npm start
 
 ## Default hotkeys
 
-All start with Ctrl+Alt: C cursor, P pen, H highlighter, E eraser, T text, L line, A arrow, R rectangle, O ellipse, X clear, Z undo, Y redo, S screenshot, W whiteboard, B blackboard, F fading ink, K highlighted cursor, G ghost mode, Up/Down size, 1-6 quick colours, Q quit.
+All start with Ctrl+Alt: C cursor, P pen, H highlighter, E eraser, T text, L line, A arrow, R rectangle, O ellipse, X clear, Z undo, Y redo, S screenshot, W whiteboard, B blackboard, F laser ink, K highlighted cursor, G ghost mode, Up/Down size, 1-6 quick colours, Q quit.
 
 ## Limits
 

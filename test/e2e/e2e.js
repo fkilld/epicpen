@@ -136,16 +136,36 @@ async function check(name, fn) {
     assert.strictEqual(await overlay.evaluate(() => document.getElementById('board').className), '');
   });
 
-  await check('fading ink disappears after the delay', async () => {
+  await check('Laser button sets 3 seconds from cursor mode and ink disappears', async () => {
+    await run('tool', 'cursor');
     const before = (await items()).length;
-    await app.evaluate(() => global.inkover.store.set({ fadeDelay: 'short' }));
-    await run('fading');
-    await run('tool', 'pen');
+    await toolbar.click('#btn-laser');
+    await sleep(400);
+    await toolbar.screenshot({ path: path.join(out, 'toolbar-laser.png') });
+    await toolbar.click('#laser-3');
+    await sleep(400);
+    assert.strictEqual((await session()).tool, 'pen');
+    assert.strictEqual(await toolbar.textContent('#btn-laser'), 'Laser: 3s');
     await drag(600, 320, 800, 340);
-    assert.strictEqual((await items()).length, before + 1);
-    await sleep(3600);
-    assert.strictEqual((await items()).length, before);
-    await run('fading');
+    await sleep(1500);
+    assert.strictEqual((await items()).length, before + 1, 'gone too early');
+    await sleep(2000);
+    assert.strictEqual((await items()).length, before, 'still there after 3 seconds');
+  });
+
+  await check('Laser times 5, 10, custom and Off apply', async () => {
+    for (const seconds of [5, 10]) {
+      await toolbar.click('#btn-laser');
+      await toolbar.click(`#laser-${seconds}`);
+      await sleep(300);
+      assert.strictEqual(await toolbar.textContent('#btn-laser'), `Laser: ${seconds}s`);
+    }
+    await run('laser', 20);
+    assert.strictEqual(await toolbar.textContent('#btn-laser'), 'Laser: 20s');
+    await toolbar.click('#btn-laser');
+    await toolbar.click('#laser-0');
+    await sleep(300);
+    assert.strictEqual(await toolbar.textContent('#btn-laser'), 'Laser: Off');
   });
 
   await check('highlighted cursor shows a halo', async () => {
