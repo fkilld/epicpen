@@ -203,6 +203,7 @@
     };
     area.addEventListener('input', fit);
     area.addEventListener('keydown', (e) => {
+      if (e.isComposing) return;
       if (e.key === 'Escape') closeText(false);
       else if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
