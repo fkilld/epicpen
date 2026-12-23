@@ -83,6 +83,12 @@ async function check(name, fn) {
     await overlay.mouse.click(500, 140);
     await sleep(200);
     await overlay.keyboard.type('Hello from InkOver');
+    const stillOpen = await overlay.evaluate(() => {
+      const area = document.querySelector('.text-entry');
+      for (const key of ['Enter', 'Escape']) area.dispatchEvent(new KeyboardEvent('keydown', { key, isComposing: true }));
+      return area.isConnected;
+    });
+    assert.ok(stillOpen, 'choosing a suggestion closed the text box');
     await overlay.keyboard.press('Enter');
     await sleep(150);
     assert.strictEqual((await items()).pop().text, 'Hello from InkOver');
