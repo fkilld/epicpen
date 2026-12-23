@@ -32,7 +32,11 @@ jobs:
       - name: Close the first-run screen that covers the Arm test machine
         if: matrix.arch == 'arm64'
         shell: pwsh
-        run: Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
+        run: |
+          Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 5
+          Stop-Process -Name StartMenuExperienceHost, SearchHost -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 5
       - name: Test the built app
         run: npm run test:e2e
         env:
