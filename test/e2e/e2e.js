@@ -248,6 +248,15 @@ async function check(name, fn) {
     await page.keyboard.press('Control+Alt+J');
     await sleep(400);
     assert.strictEqual(await app.evaluate(() => global.inkover.store.data.hotkeys.clear), 'Ctrl+Alt+J');
+    const waiting = page.locator('#hotkeys button', { hasText: 'Press keys...' });
+    for (const name of ['Undo', 'Redo']) {
+      await page.locator('#hotkeys tr', { hasText: name }).locator('button').click();
+      await sleep(200);
+    }
+    assert.strictEqual(await waiting.count(), 1);
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    assert.strictEqual(await waiting.count(), 0);
     await page.close();
     await sleep(400);
   });

@@ -49,7 +49,7 @@
       box.textContent = capturing === id ? 'Press keys...' : settings.hotkeys[id] || 'Not set';
       box.addEventListener('click', () => {
         capturing = id;
-        window.ink.ask('capture-hotkey', true).then(() => { box.textContent = 'Press keys...'; });
+        window.ink.ask('capture-hotkey', true).then(load);
       });
       row.insertCell().append(box);
     }
