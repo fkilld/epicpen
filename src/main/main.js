@@ -2,7 +2,8 @@ const { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, nativeI
 const path = require('path');
 const { TOOLS, SIZE_RANGE, FADE_RANGE, HOTKEYS, PALETTE, settings: defaultSettings } = require('../shared/defaults');
 const { Store } = require('./settings');
-const { capture, deliver } = require('./screenshot');
+const { capture, copy } = require('./screenshot');
+const { deliver } = require('./deliver');
 
 const root = path.join(__dirname, '..');
 const asset = (name) => path.join(root, '..', 'assets', name);
@@ -315,7 +316,7 @@ async function finishScreenshot(displayId, rect) {
       await new Promise((resolve) => setTimeout(resolve, 200));
       const image = await capture(display, rect);
       const folder = store.data.screenshotFolder || path.join(app.getPath('pictures'), 'InkOver');
-      message = (await deliver(image, store.data.screenshotTo, folder)).message;
+      message = (await deliver(image.toPNG(), store.data.screenshotTo, folder, copy)).message;
     }
   } catch (err) {
     message = `Screenshot failed: ${err.message}`;
