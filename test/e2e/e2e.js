@@ -212,6 +212,23 @@ async function check(name, fn) {
     assert.ok(magenta > 300, `only ${magenta} ink pixels found`);
   });
 
+  await check('a cancelled drag does not take a screenshot', async () => {
+    const shots = () => fs.readdirSync(path.join(data, 'shots')).length;
+    const before = shots();
+    await run('screenshot');
+    await overlay.mouse.move(300, 300);
+    await overlay.mouse.down();
+    await overlay.mouse.move(500, 400);
+    await overlay.evaluate(() => document.getElementById('live').dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 })));
+    await overlay.mouse.up();
+    await sleep(1500);
+    const hint = await overlay.evaluate(() => document.getElementById('hint').textContent);
+    await app.evaluate(() => global.inkover.finishScreenshot(null, null));
+    await sleep(300);
+    assert.match(hint, /^Drag to capture/);
+    assert.strictEqual(shots(), before);
+  });
+
   await check('settings window opens and lists hotkeys', async () => {
     await run('settings');
     await sleep(1500);
