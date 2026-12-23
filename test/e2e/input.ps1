@@ -7,6 +7,7 @@ public static class Native {
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x; public int y; }
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
   [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder text, int max);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint data, UIntPtr extra);
@@ -48,5 +49,7 @@ if ($action -eq "who") {
   $id = [uint32]0
   [Native]::GetWindowThreadProcessId($h, [ref]$id) | Out-Null
   $proc = Get-Process -Id $id
-  Write-Output "$($proc.ProcessName) '$($proc.MainWindowTitle)'"
+  $title = New-Object System.Text.StringBuilder 256
+  [Native]::GetWindowText($h, $title, 256) | Out-Null
+  Write-Output "$($proc.ProcessName) '$title'"
 }

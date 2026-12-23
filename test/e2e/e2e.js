@@ -239,13 +239,14 @@ async function check(name, fn) {
     const scale = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().scaleFactor);
     const px = (v) => Math.round(v * scale);
     await app.evaluate(({ BrowserWindow }) => {
-      const win = new BrowserWindow({ x: 250, y: 150, width: 500, height: 400, title: 'target' });
+      const win = new BrowserWindow({ x: 250, y: 150, width: 500, height: 400, title: 'target', alwaysOnTop: true });
       win.loadURL('data:text/html,<body style="background:%23ddd" onclick="document.title=Number(document.title||0)+1">target</body>');
       global.target = win;
     });
     await sleep(1500);
     await run('tool', 'pen');
-    const who = String(input('who', px(origin.x + 450), px(origin.y + 320))).trim();
+    const windowAt = (x, y) => String(input('who', px(origin.x + x), px(origin.y + y))).trim();
+    const who = windowAt(450, 320);
     console.log(`INFO  window under the pointer in pen mode: ${who}; display ${origin.width}x${origin.height} at ${scale}x`);
     const clicks = () => app.evaluate(() => Number(global.target.webContents.getTitle()) || 0);
 
@@ -268,9 +269,10 @@ async function check(name, fn) {
     await check('Windows: cursor mode clicks through to the app below, ink stays', async () => {
       await run('tool', 'cursor');
       const before = await clicks();
+      const under = windowAt(450, 400);
       input('click', px(origin.x + 450), px(origin.y + 400));
       await sleep(800);
-      assert.strictEqual(await clicks(), before + 1);
+      assert.strictEqual(await clicks(), before + 1, `the click did not reach the app; it was over ${under}`);
       assert.strictEqual((await items()).length, 1);
     });
   }
