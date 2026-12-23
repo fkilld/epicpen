@@ -1,5 +1,5 @@
 (function () {
-  const { Doc, constrain } = window.Model;
+  const { Doc, constrain, penWidth, arrowHead } = window.Model;
   const FADE_TAIL = 700;
 
   const inkCanvas = document.getElementById('ink');
@@ -29,10 +29,6 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     dirty = liveDirty = true;
-  }
-
-  function penWidth(item, p) {
-    return item.pressure ? Math.max(0.6, item.size * (0.25 + 1.5 * p.p)) : item.size;
   }
 
   function drawVariable(ctx, item) {
@@ -75,16 +71,16 @@
     const { x1, y1, x2, y2, size } = item;
     const len = Math.hypot(x2 - x1, y2 - y1);
     if (len < 1) return;
-    const head = Math.min(len, 10 + size * 3);
-    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const [tip, left, right] = arrowHead(item);
+    const shaft = 0.8 * Math.min(len, 10 + size * 3) / len;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.lineTo(x2 - Math.cos(angle) * head * 0.8, y2 - Math.sin(angle) * head * 0.8);
+    ctx.lineTo(x2 - (x2 - x1) * shaft, y2 - (y2 - y1) * shaft);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - head * Math.cos(angle - 0.45), y2 - head * Math.sin(angle - 0.45));
-    ctx.lineTo(x2 - head * Math.cos(angle + 0.45), y2 - head * Math.sin(angle + 0.45));
+    ctx.moveTo(tip.x, tip.y);
+    ctx.lineTo(left.x, left.y);
+    ctx.lineTo(right.x, right.y);
     ctx.closePath();
     ctx.fill();
   }
