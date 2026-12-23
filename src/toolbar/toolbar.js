@@ -29,8 +29,7 @@
   };
   const tools = ['cursor', 'pen', 'highlighter', 'eraser', 'text', 'line', 'arrow', 'rect', 'ellipse', 'size'];
   const actions = ['halo', 'whiteboard', 'blackboard', 'undo', 'redo', 'screenshot', 'clear', 'menu'];
-  const LASER_CHOICES = [3, 5, 10];
-  const RANGES = { pen: [1, 40], highlighter: [8, 80], eraser: [8, 120], text: [12, 120], line: [1, 40], arrow: [2, 40], rect: [1, 40], ellipse: [1, 40] };
+  const { SIZE_RANGE: RANGES, FADE_RANGE, FADE_CHOICES: LASER_CHOICES } = window.Defaults;
 
   const flyout = document.getElementById('flyout');
   const buttons = {};
@@ -152,7 +151,7 @@
         list.append(el);
       }
       const label = make('div', { className: 'title', textContent: `Other time: ${state.fadeSeconds} seconds` });
-      const range = make('input', { id: 'laser-custom', type: 'range', min: 1, max: 60, value: state.fadeSeconds });
+      const range = make('input', { id: 'laser-custom', type: 'range', min: FADE_RANGE[0], max: FADE_RANGE[1], value: state.fadeSeconds });
       range.addEventListener('input', () => { label.textContent = `Other time: ${range.value} seconds`; });
       range.addEventListener('change', () => chooseLaser(Number(range.value)));
       flyout.append(make('div', { className: 'title', textContent: 'Laser ink' }), list, label, range);
