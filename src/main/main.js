@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } = require('electron');
 const path = require('path');
 const { TOOLS, SIZE_RANGE, FADE_RANGE, HOTKEYS, PALETTE, settings: defaultSettings } = require('../shared/defaults');
+const { History } = require('../shared/history');
 const { Store } = require('./settings');
 const { capture, copy } = require('./screenshot');
 const { deliver } = require('./deliver');
@@ -30,7 +31,7 @@ let failedHotkeys = [];
 
 const overlays = new Map();
 const session = { tool: 'cursor', lastTool: 'pen', board: null, ghost: false };
-const history = { done: [], undone: [] };
+const history = new History();
 
 function viewState() {
   const d = store.data;
@@ -275,23 +276,8 @@ function setLaser(seconds) {
   } else broadcast();
 }
 
-function pushOp(displayId, group) {
-  const last = history.done[history.done.length - 1];
-  if (group && last && last.group === group) last.ids.push(displayId);
-  else history.done.push({ ids: [displayId], group });
-  if (history.done.length > 500) history.done.shift();
-  history.undone = [];
-}
-
-function stepHistory(from, to, channel) {
-  while (from.length) {
-    const entry = from.pop();
-    const live = entry.ids.filter((id) => overlays.has(id));
-    if (!live.length) continue;
-    live.forEach((id) => send(overlays.get(id), channel));
-    to.push(entry);
-    return;
-  }
+function stepHistory(channel) {
+  for (const id of history[channel]()) send(overlays.get(id), channel);
 }
 
 async function startScreenshot() {
@@ -349,8 +335,8 @@ function run(action, arg) {
   else if (action === 'clear') {
     const group = `clear-${Date.now()}-${Math.random()}`;
     for (const win of overlays.values()) send(win, 'clear', group);
-  } else if (action === 'undo') stepHistory(history.done, history.undone, 'undo');
-  else if (action === 'redo') stepHistory(history.undone, history.done, 'redo');
+  } else if (action === 'undo') stepHistory('undo');
+  else if (action === 'redo') stepHistory('redo');
   else if (action === 'whiteboard') toggleBoard('white');
   else if (action === 'blackboard') toggleBoard('black');
   else if (action === 'fading') setLaser(store.data.fading ? 0 : store.data.fadeSeconds);
@@ -456,7 +442,7 @@ ipcMain.on('ink', (event, channel, data) => {
   if (channel === 'ready') {
     if (fromOverlay) syncOverlay(win, win.displayId);
     else send(toolbar, 'state', viewState());
-  } else if (channel === 'op' && fromOverlay) pushOp(win.displayId, data);
+  } else if (channel === 'op' && fromOverlay) history.push(win.displayId, data);
   else if (channel === 'region' && fromOverlay) finishScreenshot(win.displayId, data);
   else if (channel === 'raise-toolbar') raiseToolbar();
   else if (channel === 'run' && win === toolbar) run(data.action, data.arg);
@@ -488,6 +474,7 @@ function refreshDisplays() {
   for (const [id, win] of [...overlays]) {
     if (displays.some((d) => d.id === id)) continue;
     overlays.delete(id);
+    history.forget(id);
     win.destroy();
   }
   for (const display of displays) {
