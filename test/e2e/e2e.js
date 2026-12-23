@@ -224,6 +224,9 @@ async function check(name, fn) {
       global.target = win;
     });
     await sleep(1500);
+    await run('tool', 'pen');
+    const who = String(input('who', px(origin.x + 450), px(origin.y + 320))).trim();
+    console.log(`INFO  window under the pointer in pen mode: ${who}; display ${origin.width}x${origin.height} at ${scale}x`);
     const clicks = () => app.evaluate(() => Number(global.target.webContents.getTitle()) || 0);
 
     await check('Windows: real hotkey Ctrl+Alt+P selects the pen', async () => {

@@ -4,6 +4,10 @@ using System;
 using System.Runtime.InteropServices;
 public static class Native {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x; public int y; }
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint data, UIntPtr extra);
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
@@ -36,4 +40,13 @@ if ($action -eq "ctrlalt") {
   [Native]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
   [Native]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
   [Native]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)
+}
+if ($action -eq "who") {
+  $p = New-Object Native+POINT
+  $p.x = [int]$a; $p.y = [int]$b
+  $h = [Native]::GetAncestor([Native]::WindowFromPoint($p), 2)
+  $id = [uint32]0
+  [Native]::GetWindowThreadProcessId($h, [ref]$id) | Out-Null
+  $proc = Get-Process -Id $id
+  Write-Output "$($proc.ProcessName) '$($proc.MainWindowTitle)'"
 }
