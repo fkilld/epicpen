@@ -36,6 +36,7 @@
   let state = null;
   let open = null;
   let sizeTool = 'pen';
+  let syncSize = null;
 
   const run = (action, arg) => window.ink.send('run', { action, arg });
 
@@ -123,6 +124,7 @@
 
   function renderFlyout() {
     flyout.textContent = '';
+    syncSize = null;
     flyout.style.display = open ? 'block' : 'none';
     if (open === 'colour') {
       const grid = make('div', { className: 'swatches' });
@@ -137,6 +139,11 @@
         label.textContent = `${NAMES[tool]} size: ${range.value}`;
         run('size', { tool, value: Number(range.value) });
       });
+      syncSize = () => {
+        if (range.matches(':active')) return;
+        range.value = state.sizes[tool];
+        label.textContent = `${NAMES[tool]} size: ${range.value}`;
+      };
       flyout.append(label, range);
     } else if (open === 'laser') {
       const current = state.fading ? state.fadeSeconds : 0;
@@ -213,6 +220,7 @@
     state = data;
     paint();
     if (open === 'size' && toolChanged) renderFlyout();
+    else if (syncSize) syncSize();
   });
 
   const wrap = document.getElementById('wrap');

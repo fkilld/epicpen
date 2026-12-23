@@ -105,6 +105,17 @@ async function check(name, fn) {
     await toolbar.click('#btn-colour');
   });
 
+  await check('size slider follows the size hotkeys', async () => {
+    await run('tool', 'pen');
+    await run('size', { tool: 'pen', value: 10 });
+    await toolbar.click('#btn-size');
+    await sleep(300);
+    await run('bigger');
+    assert.strictEqual(await toolbar.inputValue('#flyout input'), '12');
+    assert.strictEqual(await toolbar.textContent('#flyout .title'), 'Pen size: 12');
+    await toolbar.click('#btn-size');
+  });
+
   await check('eraser removes one stroke; undo and redo work', async () => {
     const before = (await items()).length;
     await run('tool', 'eraser');
