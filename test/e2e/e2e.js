@@ -23,6 +23,7 @@ async function check(name, fn) {
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ toolbarPos: 'broken', colour: 5, sizes: { pen: null } }));
   const packaged = process.env.INKOVER_EXE;
   const app = await _electron.launch({
     args: packaged ? [] : [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
