@@ -10,6 +10,28 @@
     return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
   }
 
+  function penWidth(item, p) {
+    return item.pressure ? Math.max(0.6, item.size * (0.25 + 1.5 * p.p)) : item.size;
+  }
+
+  function arrowHead(item) {
+    const { x1, y1, x2, y2, size } = item;
+    const head = Math.min(Math.hypot(x2 - x1, y2 - y1), 10 + size * 3);
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const corner = (turn) => ({ x: x2 - head * Math.cos(angle + turn), y: y2 - head * Math.sin(angle + turn) });
+    return [{ x: x2, y: y2 }, corner(-0.45), corner(0.45)];
+  }
+
+  function hitTriangle(corners, x, y, radius) {
+    if (corners.every((c) => c.x === corners[0].x && c.y === corners[0].y)) return false;
+    const sides = corners.map((a, i) => {
+      const b = corners[(i + 1) % 3];
+      return { a, b, side: (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) };
+    });
+    return sides.every((s) => s.side >= 0) || sides.every((s) => s.side <= 0) ||
+      sides.some(({ a, b }) => distToSegment(x, y, a.x, a.y, b.x, b.y) <= radius);
+  }
+
   function outline(item) {
     if (item.points) return item.points;
     const { x1, y1, x2, y2 } = item;
@@ -34,10 +56,11 @@
       return x >= item.x - radius && x <= item.x + item.w + radius &&
         y >= item.y - radius && y <= item.y + item.h + radius;
     }
+    if (item.kind === 'arrow' && hitTriangle(arrowHead(item), x, y, radius)) return true;
     const pts = outline(item);
-    const reach = radius + item.size / 2;
-    if (pts.length === 1) return Math.hypot(x - pts[0].x, y - pts[0].y) <= reach;
+    if (pts.length === 1) return Math.hypot(x - pts[0].x, y - pts[0].y) <= radius + penWidth(item, pts[0]) / 2;
     for (let i = 1; i < pts.length; i++) {
+      const reach = radius + Math.max(penWidth(item, pts[i - 1]), penWidth(item, pts[i])) / 2;
       if (distToSegment(x, y, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y) <= reach) return true;
     }
     return false;
@@ -144,5 +167,5 @@
     }
   }
 
-  return { Doc, hit, distToSegment, constrain };
+  return { Doc, hit, distToSegment, constrain, penWidth, arrowHead };
 });
