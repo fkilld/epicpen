@@ -241,7 +241,9 @@
     window.ink.send('raise-toolbar');
     if (selecting) {
       if (e.button === 2) return window.ink.send('region', null);
+      if (selecting.from) return;
       selecting.from = pointOf(e);
+      selecting.pointerId = e.pointerId;
       liveCanvas.setPointerCapture(e.pointerId);
       return;
     }
@@ -277,6 +279,7 @@
 
   liveCanvas.addEventListener('pointermove', (e) => {
     if (selecting && selecting.from) {
+      if (e.pointerId !== selecting.pointerId) return;
       const { x, y } = selecting.from;
       selection.style.display = 'block';
       selection.style.left = `${Math.min(x, e.clientX)}px`;
@@ -307,6 +310,12 @@
 
   function finish(e) {
     if (selecting && selecting.from) {
+      if (e.pointerId !== selecting.pointerId) return;
+      if (e.type === 'pointercancel') {
+        selecting.from = null;
+        selection.style.display = 'none';
+        return;
+      }
       const { x, y } = selecting.from;
       const rect = { x: Math.min(x, e.clientX), y: Math.min(y, e.clientY), width: Math.abs(e.clientX - x), height: Math.abs(e.clientY - y) };
       const full = rect.width < 5 || rect.height < 5;
