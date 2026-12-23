@@ -48,6 +48,7 @@
 
   const FADE_CHOICES = [3, 5, 10];
   const FADE_RANGE = [1, 60];
+  const HALO_RANGE = [30, 160];
 
   function settings() {
     return {
@@ -70,12 +71,44 @@
     };
   }
 
+  const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const isString = (v) => typeof v === 'string';
+  const isBoolean = (v) => typeof v === 'boolean';
+  const isColour = (v) => isString(v) && /^#[0-9a-f]{6}$/i.test(v);
+  const inRange = ([min, max]) => (v) => Number.isFinite(v) && v >= min && v <= max;
+
+  const VALID = {
+    colour: isColour,
+    quickColours: (v) => Array.isArray(v) && v.length === 6 && v.every(isColour),
+    pressure: isBoolean,
+    fading: isBoolean,
+    fadeSeconds: inRange(FADE_RANGE),
+    halo: isBoolean,
+    haloColour: isColour,
+    haloSize: inRange(HALO_RANGE),
+    boardTarget: isString,
+    screenshotTo: (v) => ['both', 'clipboard', 'file'].includes(v),
+    screenshotFolder: isString,
+    toolbarPos: (v) => v === null || (isObject(v) && Number.isFinite(v.x) && Number.isFinite(v.y)),
+    shownTrayNotice: isBoolean,
+    startWithWindows: isBoolean
+  };
+
+  function pick(base, saved, valid) {
+    const out = { ...base };
+    if (!isObject(saved)) return out;
+    for (const name of Object.keys(base)) {
+      if (Object.hasOwn(saved, name) && valid(name, saved[name])) out[name] = saved[name];
+    }
+    return out;
+  }
+
   function merge(saved) {
     const base = settings();
-    const out = { ...base, ...(saved || {}) };
-    out.sizes = { ...base.sizes, ...((saved || {}).sizes || {}) };
-    out.hotkeys = { ...base.hotkeys, ...((saved || {}).hotkeys || {}) };
-    if (!Array.isArray(out.quickColours) || out.quickColours.length !== 6) out.quickColours = base.quickColours;
+    const from = isObject(saved) ? saved : {};
+    const out = pick(base, from, (name, v) => Object.hasOwn(VALID, name) && VALID[name](v));
+    out.sizes = pick(base.sizes, from.sizes, (tool, v) => inRange(SIZE_RANGE[tool])(v));
+    out.hotkeys = pick(base.hotkeys, from.hotkeys, (_id, v) => isString(v));
     return out;
   }
 
